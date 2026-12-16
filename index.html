@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日一卦 · 仅供娱乐</title>
+<style>
+  :root {
+    --paper: #f3e2c0;
+    --ink: #3a2416;
+    --muted: #6d4c34;
+    --cinnabar: #c23b2e;
+    --jade: #1f7a62;
+    --indigo: #24356e;
+    --gold: #d4a03a;
+    --plum: #7a2f62;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Noto Serif CJK SC", "Songti SC", serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(194,59,46,.45), transparent 28%),
+      radial-gradient(circle at 90% 12%, rgba(212,160,58,.38), transparent 26%),
+      radial-gradient(circle at 80% 78%, rgba(31,122,98,.38), transparent 30%),
+      radial-gradient(circle at 10% 88%, rgba(122,47,98,.4), transparent 28%),
+      linear-gradient(165deg, #1c2458 0%, #2a1d4a 42%, #16383a 100%);
+    overflow-x: hidden;
+  }
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .pattern {
+    position: absolute; inset: 0; opacity: .22;
+    background-image:
+      radial-gradient(circle at 8px 8px, rgba(243,226,192,.55) 1.2px, transparent 1.6px);
+    background-size: 28px 28px;
+  }
+  .cloud { position: absolute; width: 150px; opacity: .85; animation: drift 16s ease-in-out infinite; }
+  .cloud.c1 { top: 18px; left: -20px; }
+  .cloud.c2 { top: 70px; right: -30px; width: 130px; animation-delay: -5s; }
+  .cloud.c3 { bottom: 40px; left: 8%; width: 170px; animation-delay: -9s; }
+  .lantern { position: absolute; top: 0; width: 46px; transform-origin: top center; animation: sway 4.5s ease-in-out infinite; }
+  .lantern.l { left: 14px; }
+  .lantern.r { right: 14px; animation-delay: -1.6s; }
+  @keyframes drift { 50% { transform: translateX(16px); } }
+  @keyframes sway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes linein { from { opacity: 0; transform: scaleX(.15); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  main { position: relative; z-index: 1; max-width: 430px; margin: 0 auto; padding: 78px 16px 42px; }
+  .banner { text-align: center; position: relative; margin-bottom: 16px; }
+  .seal {
+    display: inline-grid; place-items: center;
+    width: 42px; height: 42px; margin-bottom: 6px;
+    background: var(--cinnabar); color: #f8e7c4;
+    border: 2px solid #f0d08a;
+    font-size: 18px; letter-spacing: 0;
+    transform: rotate(-8deg);
+    box-shadow: 0 4px 0 rgba(80,20,16,.35);
+  }
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: #f7e6bf;
+    text-shadow: 0 2px 0 #8d2a22, 0 0 18px rgba(212,160,58,.45);
+  }
+  .lead { margin: 0 auto; max-width: 340px; color: #f0dcb8; line-height: 1.7; font-size: 14px; }
+  .rule {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 10px 0 0; color: #e7c57a;
+  }
+  .rule i { display: block; width: 54px; height: 1px; background: linear-gradient(90deg, transparent, #e7c57a, transparent); }
+  .tag {
+    display: inline-block; margin-top: 8px;
+    padding: 2px 10px; border-radius: 999px;
+    background: rgba(243,226,192,.14);
+    border: 1px solid rgba(231,197,122,.55);
+    color: #f0d7a0; font-size: 12px; letter-spacing: .12em;
+  }
+
+  section {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(255,248,230,.55), transparent 28%),
+      var(--paper);
+    border: 3px solid #b4332a;
+    outline: 1px solid #e2b45a;
+    outline-offset: -7px;
+    border-radius: 8px;
+    padding: 18px 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 0 rgba(20, 12, 28, .28), 0 18px 30px rgba(0,0,0,.25);
+    animation: rise .55s ease both;
+  }
+  .corner {
+    position: absolute; width: 22px; height: 22px; pointer-events: none;
+  }
+  .corner.tl { left: 6px; top: 6px; border-top: 3px solid #1f7a62; border-left: 3px solid #1f7a62; }
+  .corner.tr { right: 6px; top: 6px; border-top: 3px solid #1f7a62; border-right: 3px solid #1f7a62; }
+  .corner.bl { left: 6px; bottom: 6px; border-bottom: 3px solid #1f7a62; border-left: 3px solid #1f7a62; }
+  .corner.br { right: 6px; bottom: 6px; border-bottom: 3px solid #1f7a62; border-right: 3px solid #1f7a62; }
+
+  .askhead { display: flex; justify-content: space-between; align-items: center; }
+  .askhead span { color: var(--cinnabar); font-weight: 700; letter-spacing: .06em; }
+  .swap {
+    border: 1px solid #1f7a62; background: #e7f3ea; color: #165c49;
+    font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 999px;
+    cursor: pointer; width: auto; margin: 0;
+  }
+  .chips { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+  .chip {
+    text-align: left; width: 100%; margin: 0;
+    border-radius: 4px 14px 4px 14px;
+    padding: 11px 12px 11px 36px;
+    font: inherit; font-size: 15px; line-height: 1.5;
+    cursor: pointer; position: relative;
+    animation: pop .4s ease both;
+    transition: transform .16s ease;
+    box-shadow: 2px 3px 0 rgba(58,36,22,.12);
+  }
+  .chip::before {
+    content: attr(data-mark);
+    position: absolute; left: 10px; top: 10px;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; color: #fff8e8;
+  }
+  .chip:nth-child(1) { background: #f7d2c4; border: 1px solid #c23b2e; color: #6d241c; }
+  .chip:nth-child(1)::before { background: #c23b2e; }
+  .chip:nth-child(2) { background: #d5efe4; border: 1px solid #1f7a62; color: #164c3c; }
+  .chip:nth-child(2)::before { background: #1f7a62; }
+  .chip:nth-child(3) { background: #d9def6; border: 1px solid #3a4ea0; color: #24356e; }
+  .chip:nth-child(3)::before { background: #3a4ea0; }
+  .chip:nth-child(4) { background: #f6e3b0; border: 1px solid #c4922a; color: #6a4a12; }
+  .chip:nth-child(4)::before { background: #b8862a; }
+  .chip:hover { transform: translateY(-2px) rotate(-.4deg); }
+  .chip.on { outline: 2px solid #7a2f62; }
+
+  label { display: block; margin: 4px 0 8px; color: #7a2f62; font-weight: 700; }
+  textarea {
+    width: 100%; min-height: 76px; resize: vertical;
+    border-radius: 6px; border: 2px dashed #c4922a;
+    background: #fff8ea; color: var(--ink);
+    padding: 12px; font: inherit; font-size: 16px;
+  }
+  .draw {
+    width: 100%; margin-top: 12px; border: 2px solid #f0d08a;
+    border-radius: 6px; padding: 13px;
+    background: linear-gradient(180deg, #d94a3a, #a82d24);
+    color: #fff4d8; font: inherit; font-size: 18px; letter-spacing: .16em;
+    cursor: pointer; box-shadow: 0 4px 0 #6e1d18;
+  }
+  .draw:active { transform: translateY(2px); box-shadow: 0 2px 0 #6e1d18; }
+  .coins { display: flex; justify-content: center; gap: 14px; height: 0; overflow: hidden; }
+  .coins.show { height: 58px; margin-top: 12px; }
+  .coin {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid #c4922a;
+    display: grid; place-items: center;
+    color: #7a4e12; font-size: 14px; font-weight: 700;
+    background: radial-gradient(circle at 35% 30%, #ffe7a8, #d4a03a 70%);
+    box-shadow: inset 0 0 0 4px rgba(122,78,18,.15);
+  }
+  .coins.show .coin { animation: flip .7s ease infinite; }
+  .coins.show .coin:nth-child(2) { animation-delay: .12s; }
+  .coins.show .coin:nth-child(3) { animation-delay: .24s; }
+  @keyframes flip {
+    0% { transform: rotateY(0); }
+    50% { transform: rotateY(180deg) translateY(-6px); }
+    100% { transform: rotateY(360deg); }
+  }
+
+  .gua { text-align: center; padding: 2px 0 6px; }
+  .note { color: var(--jade); letter-spacing: .2em; font-size: 13px; }
+  .wheel {
+    width: 168px; height: 168px; margin: 8px auto 4px;
+    position: relative; display: grid; place-items: center;
+  }
+  .wheel svg.bagua { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 48s linear infinite; }
+  .yao { width: 78px; display: flex; flex-direction: column-reverse; gap: 6px; position: relative; z-index: 1; }
+  .yao .row { display: flex; gap: 7px; height: 8px; align-items: center; justify-content: center; animation: linein .45s ease both; }
+  .yao .bar { height: 8px; background: #8d2a22; border-radius: 1px; flex: 1; }
+  .yao .gap { width: 12px; }
+  .yao .row.moving .bar { background: #1f7a62; box-shadow: 0 0 8px rgba(31,122,98,.7); }
+  .name { font-size: 26px; margin: 6px 0 0; color: #8d2a22; letter-spacing: .08em; }
+  .sub { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .block { margin-top: 14px; padding: 10px 10px 12px; border-radius: 6px; animation: rise .5s ease both; }
+  .block h2 { margin: 0 0 6px; font-size: 14px; letter-spacing: .14em; }
+  .block p { margin: 0; line-height: 1.85; }
+  .block:nth-of-type(1) { background: #f8ddd4; }
+  .block:nth-of-type(1) h2 { color: #a82d24; }
+  .block:nth-of-type(2) { background: #dcefe6; }
+  .block:nth-of-type(2) h2 { color: #176650; }
+  .block:nth-of-type(3) { background: #dde2f6; }
+  .block:nth-of-type(3) h2 { color: #2c3d8f; }
+  .block:nth-of-type(4) { background: #f7e6b8; }
+  .block:nth-of-type(4) h2 { color: #8a6114; }
+  .block:nth-of-type(5) { background: #f0d9ea; }
+  .block:nth-of-type(5) h2 { color: #7a2f62; }
+  .block:nth-of-type(6) { background: #f3e0cf; }
+  .block:nth-of-type(6) h2 { color: #8d4a22; }
+  .block:nth-of-type(7) { background: #dce8f4; }
+  .block:nth-of-type(7) h2 { color: #24557a; }
+
+  .sharebox { margin-top: 14px; }
+  .sharebox h2 { margin: 0 0 8px; color: #8d2a22; font-size: 16px; letter-spacing: .1em; }
+  .sharebox p { margin: 0 0 10px; line-height: 1.7; color: #5c4030; font-size: 14px; }
+  #cardPreview { width: 100%; border-radius: 8px; border: 2px solid #c4922a; display: block; background: #1c2458; }
+  .rowbtns { display: flex; gap: 8px; margin-top: 10px; }
+  .rowbtns button, .unlock {
+    flex: 1; border: 2px solid #f0d08a; border-radius: 6px; padding: 10px 8px;
+    font: inherit; font-size: 15px; cursor: pointer;
+  }
+  .save { background: #1f7a62; color: #f7f1df; }
+  .again { background: #24356e; color: #f7f1df; }
+  .fine { background: #7a2f62; color: #f7f1df; }
+  .hint { font-size: 12px; color: #6d4c34; margin-top: 8px; }
+  .locked { margin-top: 10px; padding: 10px; background: #f7e6b8; border: 1px dashed #c4922a; border-radius: 6px; }
+  .locked.hidden { display: none; }
+
+  .hidden { display: none; }
+  .foot { color: #f0dcb8; font-size: 12px; line-height: 1.7; text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+
+  /* ---- v3: modes ---- */
+  .quota {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 10px; padding: 5px 14px 5px 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f7e6bf, #e9c983);
+    border: 2px solid #b4332a;
+    color: #6e1d18; font-size: 14px; font-weight: 700; letter-spacing: .06em;
+    box-shadow: 0 3px 0 rgba(80,20,16,.35);
+  }
+  .quota b {
+    display: inline-grid; place-items: center;
+    min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
+    background: #c23b2e; color: #fff4d8; font-size: 15px;
+  }
+  .quota.none { background: linear-gradient(180deg, #d9def6, #b9c2ec); border-color: #24356e; color: #24356e; }
+  .quota.none b { background: #24356e; }
+
+  .modehead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .modehead span { color: var(--cinnabar); font-weight: 700; letter-spacing: .06em; }
+  .modehead small { color: var(--muted); font-size: 12px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+  .mode {
+    position: relative; margin: 0; padding: 10px 8px 9px 8px;
+    border-radius: 6px; font: inherit; cursor: pointer; text-align: left;
+    display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center;
+    box-shadow: 2px 3px 0 rgba(58,36,22,.14);
+    transition: transform .16s ease;
+  }
+  .mode:hover { transform: translateY(-2px); }
+  .mode .ico {
+    grid-row: span 2; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff8e8; font-size: 16px;
+    border: 2px solid rgba(255,248,232,.75);
+  }
+  .mode .t { font-size: 16px; font-weight: 700; letter-spacing: .08em; line-height: 1.2; }
+  .mode .d { font-size: 11.5px; line-height: 1.35; opacity: .85; margin-top: 2px; }
+  .mode.m1 { background: #f7d2c4; border: 2px solid #c23b2e; color: #6d241c; }
+  .mode.m1 .ico { background: #c23b2e; }
+  .mode.m2 { background: #d5efe4; border: 2px solid #1f7a62; color: #164c3c; }
+  .mode.m2 .ico { background: #1f7a62; }
+  .mode.m3 { background: #d9def6; border: 2px solid #3a4ea0; color: #24356e; }
+  .mode.m3 .ico { background: #3a4ea0; }
+  .mode.m4 { background: #f6e3b0; border: 2px solid #c4922a; color: #6a4a12; }
+  .mode.m4 .ico { background: #b8862a; }
+  .mode.on { outline: 3px solid #7a2f62; outline-offset: 1px; }
+  .mode.on::after {
+    content: "已选"; position: absolute; right: -6px; top: -8px;
+    background: #7a2f62; color: #f8e7c4; font-size: 10px; padding: 1px 6px;
+    border-radius: 999px; border: 1px solid #f0d08a;
+  }
+  .divider { border: 0; border-top: 1px dashed #c4922a; margin: 4px 0 12px; }
+  .modeNote {
+    margin: 0 0 10px; padding: 8px 10px; border-radius: 6px;
+    background: #f0d9ea; color: #5e2450; font-size: 13px; line-height: 1.6;
+    border-left: 4px solid #7a2f62;
+  }
+  .twoq label { margin-top: 8px; }
+  .twoq textarea { min-height: 60px; }
+  .twoq label.b { color: #1f7a62; }
+  .draw.adbtn { background: linear-gradient(180deg, #3a4ea0, #24356e); box-shadow: 0 4px 0 #141d44; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .mini {
+    position: relative; text-align: center; padding: 10px 6px 10px;
+    border-radius: 6px; background: #fff8ea; border: 2px solid #c4922a;
+  }
+  .mini .lbl {
+    display: inline-block; padding: 1px 10px; border-radius: 999px;
+    font-size: 12px; letter-spacing: .12em; color: #fff8e8;
+  }
+  .mini.a .lbl { background: #c23b2e; }
+  .mini.b .lbl { background: #1f7a62; }
+  .mini .yao { width: 64px; margin: 10px auto 6px; }
+  .mini .yao .row { height: 7px; }
+  .mini .yao .bar { height: 7px; }
+  .mini .nm { font-size: 18px; color: #8d2a22; margin: 4px 0 2px; letter-spacing: .06em; }
+  .mini .qq { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 4px 4px 0; word-break: break-all; }
+  .mini .flipmark { color: #1f7a62; font-size: 12px; }
+
+  .slip {
+    position: relative; margin: 6px auto 4px; max-width: 250px;
+    padding: 18px 16px 20px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 27px, rgba(141,42,34,.12) 27px 28px),
+      linear-gradient(180deg, #fff3cf, #f3d99a);
+    border: 3px solid #b4332a; border-radius: 4px;
+    box-shadow: 0 6px 0 rgba(20,12,28,.22);
+    text-align: center;
+  }
+  .slip::before, .slip::after {
+    content: ""; position: absolute; left: 10px; right: 10px; height: 6px;
+    background: repeating-linear-gradient(90deg, #1f7a62 0 8px, transparent 8px 14px);
+  }
+  .slip::before { top: 6px; } .slip::after { bottom: 6px; }
+  .slip .sno { color: #7a2f62; letter-spacing: .2em; font-size: 13px; margin-top: 6px; }
+  .slip .stitle { font-size: 30px; color: #8d2a22; letter-spacing: .2em; margin: 6px 0; }
+  .slip .sverse { font-size: 17px; line-height: 1.9; color: #3a2416; margin: 6px 0 10px; }
+  .slip .sverse span { display: block; }
+  .slip .stamp {
+    display: inline-grid; place-items: center; width: 34px; height: 34px;
+    background: #c23b2e; color: #f8e7c4; border: 2px solid #f0d08a;
+    transform: rotate(-6deg); font-size: 15px;
+  }
+
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="pattern"></div>
+  <svg class="cloud c1" viewBox="0 0 160 70"><path fill="#f3e2c0" d="M28 48c-12 0-20-8-20-18 0-9 7-16 16-16 3-8 12-13 21-13 8 0 15 4 19 10 3-2 7-3 11-3 10 0 18 7 19 16 8 1 14 7 14 15 0 9-7 16-16 16H28z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 160 70"><path fill="#e7c57a" d="M28 48c-12 0-20-8-20-18 0-9 7-16 16-16 3-8 12-13 21-13 8 0 15 4 19 10 3-2 7-3 11-3 10 0 18 7 19 16 8 1 14 7 14 15 0 9-7 16-16 16H28z"/></svg>
+  <svg class="cloud c3" viewBox="0 0 160 70"><path fill="#d7efe6" d="M28 48c-12 0-20-8-20-18 0-9 7-16 16-16 3-8 12-13 21-13 8 0 15 4 19 10 3-2 7-3 11-3 10 0 18 7 19 16 8 1 14 7 14 15 0 9-7 16-16 16H28z"/></svg>
+  <svg class="lantern l" viewBox="0 0 46 90">
+    <line x1="23" y1="0" x2="23" y2="16" stroke="#e7c57a" stroke-width="2"/>
+    <rect x="12" y="16" width="22" height="6" rx="2" fill="#e7c57a"/>
+    <ellipse cx="23" cy="42" rx="16" ry="20" fill="#c23b2e"/>
+    <ellipse cx="23" cy="42" rx="8" ry="20" fill="#e25545"/>
+    <rect x="12" y="60" width="22" height="5" rx="2" fill="#e7c57a"/>
+    <line x1="23" y1="65" x2="23" y2="84" stroke="#e7c57a" stroke-width="2"/>
+  </svg>
+  <svg class="lantern r" viewBox="0 0 46 90">
+    <line x1="23" y1="0" x2="23" y2="16" stroke="#e7c57a" stroke-width="2"/>
+    <rect x="12" y="16" width="22" height="6" rx="2" fill="#e7c57a"/>
+    <ellipse cx="23" cy="42" rx="16" ry="20" fill="#1f7a62"/>
+    <ellipse cx="23" cy="42" rx="8" ry="20" fill="#2f9a7c"/>
+    <rect x="12" y="60" width="22" height="5" rx="2" fill="#e7c57a"/>
+    <line x1="23" y1="65" x2="23" y2="84" stroke="#e7c57a" stroke-width="2"/>
+  </svg>
+</div>
+
+<main>
+  <div class="banner">
+    <div class="seal">娱</div>
+    <h1>每日一卦</h1>
+    <div class="rule"><i></i><span>问一事 · 留余地</span><i></i></div>
+    <p class="lead">还没想好问什么也没关系。先从下面挑一句，或者自己写。卦象只把这件事放到一个还没说尽的位置上，不替你点头，也不替你摇头。</p>
+    <div class="tag">仅供娱乐</div>
+  </div>
+
+  <section>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="modehead"><span>选一种玩法</span><small>随时可玩 · 仅供娱乐</small></div>
+    <div class="modes" id="modes">
+      <button class="mode m1 on" type="button" data-mode="gua"><span class="ico">卦</span><span class="t">今日一卦</span><span class="d">问一件事，得一卦与留白</span></button>
+      <button class="mode m2" type="button" data-mode="bian"><span class="ico">变</span><span class="t">变卦</span><span class="d">动爻一翻，看本卦与之卦</span></button>
+      <button class="mode m3" type="button" data-mode="pair"><span class="ico">念</span><span class="t">两念对照</span><span class="d">两个念头，两卦并排看</span></button>
+      <button class="mode m4" type="button" data-mode="slip"><span class="ico">签</span><span class="t">抽一支签</span><span class="d">轻一点，一支签一句话</span></button>
+    </div>
+    <hr class="divider">
+    <p class="modeNote" id="modeNote"></p>
+    <div id="paneGua">
+    <div class="askhead">
+      <span>先挑一句，也可以不挑</span>
+      <button class="swap" id="swap" type="button">换一组</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <label for="q">或者写下你自己的事</label>
+    <textarea id="q" placeholder="比如：那句没说出口的话，还要不要留着"></textarea>
+    </div>
+    <div id="paneBian" class="hidden">
+      <label for="qb">写下想看变化的那件事（可不写）</label>
+      <textarea id="qb" placeholder="比如：我想换一个方向，可现在这个方向也还没有走完"></textarea>
+    </div>
+    <div id="panePair" class="hidden twoq">
+      <label for="qa1">第一个念头</label>
+      <textarea id="qa1" placeholder="比如：留在现在的地方，把事情做完"></textarea>
+      <label for="qa2" class="b">第二个念头</label>
+      <textarea id="qa2" placeholder="比如：换个地方，重新开始"></textarea>
+    </div>
+    <div id="paneSlip" class="hidden">
+      <label for="qs">心里默念的事（可不写）</label>
+      <textarea id="qs" placeholder="比如：今天想听一句不催我的话"></textarea>
+    </div>
+    <button class="draw" id="draw" type="button">起今日一卦</button>
+    <p class="hint" id="quotaHint" style="text-align:center">四种玩法都可以反复玩，想玩几次都可以。仅供娱乐，不替你决定。</p>
+    <div class="coins" id="coins" aria-hidden="true"><div class="coin">文</div><div class="coin">文</div><div class="coin">文</div></div>
+  </section>
+
+  <section id="result" class="hidden">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="gua">
+      <div class="note">今日所得</div>
+      <div class="wheel">
+        <svg class="bagua" viewBox="0 0 168 168" aria-hidden="true">
+          <circle cx="84" cy="84" r="78" fill="none" stroke="#c4922a" stroke-width="2"/>
+          <circle cx="84" cy="84" r="68" fill="none" stroke="#c23b2e" stroke-width="1" stroke-dasharray="3 5"/>
+          <g fill="#24356e" font-size="13" text-anchor="middle">
+            <text x="84" y="18">☰</text>
+            <text x="132" y="40">☱</text>
+            <text x="152" y="88">☲</text>
+            <text x="132" y="136">☳</text>
+            <text x="84" y="158">☴</text>
+            <text x="36" y="136">☵</text>
+            <text x="16" y="88">☶</text>
+            <text x="36" y="40">☷</text>
+          </g>
+        </svg>
+        <div class="yao" id="yao"></div>
+      </div>
+      <p class="name" id="name"></p>
+      <p class="sub" id="moving"></p>
+    </div>
+    <div class="block"><h2>卦辞</h2><p id="ci"></p></div>
+    <div class="block"><h2>象</h2><p id="xiang"></p></div>
+    <div class="block"><h2>上下</h2><p id="updown"></p></div>
+    <div class="block"><h2>所问</h2><p id="asked"></p></div>
+    <div class="block"><h2>动爻</h2><p id="yaoci"></p></div>
+    <div class="block"><h2>留白</h2><p id="blank"></p></div>
+    <div class="block"><h2>余韵</h2><p id="after"></p></div>
+  </section>
+
+
+
+  <section id="xresult" class="hidden">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div id="xbody"></div>
+  </section>
+
+  <section id="share" class="hidden sharebox">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <h2>今日分享图</h2>
+    <p id="shareCopy">这张图可以保存，发给朋友一起玩。</p>
+    <img id="cardPreview" alt="今日分享图">
+    <div class="rowbtns">
+      <button class="save" id="saveCard" type="button">保存这张图</button>
+      <button class="fine" id="fineCard" type="button">精致留存图</button>
+    </div>
+    <div class="rowbtns">
+      <button class="again" id="again" type="button">再玩一次</button>
+    </div>
+  </section>
+
+  <p class="foot">仅供娱乐，不预测财运、感情或具体结果，也不替代你自己的判断。卦是页面里预先写好的内容，按你写下的事轮换，不是真实占卜。它不给出对或不对，只留下可以反复看的余地。</p>
+</main>
+<script>
+
+  const positions = [
+    "初爻在最下。事情还贴着地面，轮廓没有露全。此刻看见的，多半只是开头的一角。",
+    "二爻已离开起点，却还在近处。一半落在眼前，另一半仍隔着一层。",
+    "三爻走到中间。进也够得着，退也够得着，两边都还没有把话说完。",
+    "四爻已经靠近外面，却还不算真正出去。门在附近，门后是什么仍未看清。",
+    "五爻位置最高，看得最远，也最不宜把意思说满。高处的清楚，往往只是一种角度。",
+    "上爻像到了尽头。尽头之后未必是结束，也可能只是这一段暂时不再往前。"
+  ];
+  const posName = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+
+  const guas = [
+    {
+      lines: [1,1,1,1,1,1],
+      name: "乾 · 天",
+      ci: "乾是六个阳爻叠在一起，像白天走到最亮的时候。亮到极处，影子反而更短，也更容易被忽略。它不说事情该往哪边落，只说此刻的力气已经很满，满与未满之间还有一层没有掀开。",
+      xiang: "像正午的天。什么都被照见了，可被照见不等于已经被决定。光越足，人越容易以为自己已经看完。",
+      updown: "上下都是天。外面的势和里面的势同向，同向并不等于已经合成一个答案。两股相同的力叠在一起，可能是顺，也可能只是还没有遇到不同的东西。"
+    },
+    {
+      lines: [0,0,0,0,0,0],
+      name: "坤 · 地",
+      ci: "坤是六个阴爻。地不抢先开口，它承接落下来的东西。承接不是答应，也不是拒绝，只是先让事情停在一个能被放下的地方。",
+      xiang: "像一块还没有被踩实的土。脚印可以留下，也可以被后来的风抹平。留下与否，此刻都还不算结论。",
+      updown: "上下都是地。里外都偏静。静不是没有变化，而是变化还没有发出声音。你若把静听成同意，它没有点头；你若把静听成冷淡，它也没有转身。"
+    },
+    {
+      lines: [1,0,0,0,1,0],
+      name: "屯 · 水雷",
+      ci: "屯是开头将起未起。雷在下，想动；水在上，还罩着。动的意思已经有了，成形的样子还没有。早与晚在这里叠在一起，分不出哪一个更像时机。",
+      xiang: "像种子已经裂开一条缝，芽却还没出来。缝是真的，芽也还没有成为芽。把缝当成已经长成，或把未出当成不会出，都说早了。",
+      updown: "下卦是雷，里面有要起来的意思；上卦是水，外面仍有一层未散的湿。里面想动，外面未开。两者都在，所以这件事既不像停住，也不像已经开始。"
+    },
+    {
+      lines: [0,1,0,0,0,1],
+      name: "蒙 · 山水",
+      ci: "蒙是山下有水，看不清水从哪里来。不清楚的时候，答案往往藏在问题本身还没问全的地方。卦不补上那一块，只让缺口继续露着。",
+      xiang: "像雾里的山路。路在，只是这一段还没有显出来。显出来之前，走近和停住看起来差不多。",
+      updown: "下卦是水，心里仍有流动和疑惑；上卦是山，外面像已经挡住。挡住的是视线，不一定是路。看不见，和没有，并不是同一件事。"
+    },
+    {
+      lines: [1,1,1,0,1,0],
+      name: "需 · 水天",
+      ci: "需是天上有水，雨还没有落下。等待写在卦里，但等待本身不说明该等，也不说明不该再等。云已经聚了，落不落，仍隔着一段时间。",
+      xiang: "像杯已经放到桌边，水还没倒。位置是准备好的，事情却还停在准备与发生之间。",
+      updown: "下卦是天，里面有向前的劲；上卦是水，外面是尚未落下的云。劲在，雨未至。向前的意思和未到的时机同时存在，谁也不肯先退场。"
+    },
+    {
+      lines: [1,1,1,0,0,0],
+      name: "泰 · 地天",
+      ci: "泰是地在上、天在下，气息像是通了。通了的时候最容易把顺当成定局。通只说明此刻两边接得上，接得上之后会不会一直如此，卦没有写。",
+      xiang: "像两扇门刚好对上。对上可以走进去，也可以只是看一眼。门开着，不等于人已经决定要过。",
+      updown: "下卦是天，里面仍向上；上卦是地，外面肯承接。上下交换了位置，所以看起来和顺。和顺是一种相遇，不是一张已经签好的结果。"
+    },
+    {
+      lines: [0,0,1,0,0,0],
+      name: "谦 · 地山",
+      ci: "谦是山藏在地里。高的东西不露在外面，露出来的反而是平。平不等于没有分量，藏也不等于退让。轻重都还在，只是没有摆到台面上。",
+      xiang: "像一句话只说出前半句。后半句还在，听的人可以把它补成一种意思，也可以补成另一种。",
+      updown: "下卦是山，里面有高处；上卦是地，外面保持低平。里面不外露，外面不张扬。你看见的是收着的那一面，收着的下面是什么，仍要自己去掂。"
+    },
+    {
+      lines: [1,0,1,0,1,0],
+      name: "既济 · 水火",
+      ci: "既济的字面像已经渡过。可水在火上，平衡是暂时摆好的。已经像完成的事，里面仍有一处没有扣死。完成与未完成，在这一卦里挨得很近。",
+      xiang: "像一盏已经点上的灯。灯亮着，却还没有人决定要不要走近。亮是事实，走近不是。",
+      updown: "下卦是火，里面还有热；上卦是水，外面像已经安静。安静盖在热的上面，看起来相济，其实各自还守着自己的位置。表面的定，和里面的未定，同时成立。"
+    },
+    {
+      lines: [0,1,0,1,0,1],
+      name: "未济 · 火水",
+      ci: "未济是还没有渡过。火在水上，两边都在，却没有合成一件事。未完成不是失败的别名，它只说明这一段还停在途中。途中的事，向前看和回头看，得到的形状不一样。",
+      xiang: "像船已经离岸，对岸却还看不真切。离岸是发生了的，到达还没有。中间这一段，本身就是全部能看见的内容。",
+      updown: "下卦是水，里面仍向下、仍未定；上卦是火，外面有向上的光。光和水没有交汇成一个方向。所以这件事既有未了，也有仍在亮着的部分。"
+    },
+    {
+      lines: [1,0,0,1,1,0],
+      name: "随 · 泽雷",
+      ci: "随是跟着已有的势走。跟着不是服从，也不是放弃自己的意思。势在前面，人在后面，中间隔着一步还没有迈出，也还没有收回。",
+      xiang: "像顺着水流漂着的一片叶子。方向看起来是水给的，叶子自己有没有偏向，从岸上看不出来。",
+      updown: "下卦是雷，里面有忽然起来的动；上卦是泽，外面是聚着的水。动在下面，静在上面。跟着走的时候，里面的动和外面的静不一定指向同一处。"
+    }
+  ];
+
+  function hash(s) {
+    let n = 0;
+    for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+    return n;
+  }
+
+  const pool = [
+    "那句一直没说出口的话，还要不要继续留着",
+    "最近总在想的那个人，沉默里到底藏着什么",
+    "眼前这条看起来很顺的路，顺的下面还有没有一层",
+    "我迟迟没有开始的那件事，是还没到，还是我在等一个许可",
+    "如果今天什么都不推进，会不会反而露出真正想要的东西",
+    "有个机会一直在眼前晃，它是靠近了，还是只是看起来近",
+    "我以为已经放下的事，为什么还会回来",
+    "今天心里那点不安，是提醒，还是习惯",
+    "有一段关系忽然变淡，淡下去的是人，还是时机",
+    "我想换一个方向，可现在这个方向也还没有走完",
+    "别人没说破的那句话，我是不是已经听成了另一种意思",
+    "如果只能留下一样，我其实舍不得丢掉的是哪一个"
+  ];
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function showQuestions() {
+    const box = document.getElementById("chips");
+    const current = document.getElementById("q").value.trim();
+    box.innerHTML = "";
+    shuffle(pool).slice(0, 4).forEach((text, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (text === current ? " on" : "");
+      b.style.animationDelay = (i * 0.06) + "s";
+      b.dataset.mark = ["壹","贰","叁","肆"][i];
+      b.textContent = text;
+      b.addEventListener("click", () => {
+        document.getElementById("q").value = text;
+        box.querySelectorAll(".chip").forEach(el => el.classList.remove("on"));
+        b.classList.add("on");
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderYao(lines, moving) {
+    const box = document.getElementById("yao");
+    box.innerHTML = "";
+    lines.forEach((yang, i) => {
+      const row = document.createElement("div");
+      row.className = "row" + (i === moving ? " moving" : "");
+      row.style.animationDelay = (i * 0.12) + "s";
+      if (yang) {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        row.appendChild(bar);
+      } else {
+        const a = document.createElement("div");
+        a.className = "bar";
+        const gap = document.createElement("div");
+        gap.className = "gap";
+        const b = document.createElement("div");
+        b.className = "bar";
+        row.appendChild(a);
+        row.appendChild(gap);
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  function askedText(q) {
+    const polar = /要不要|该不该|能不能|可不可以|行不行|是不是|是否|好不好/.test(q);
+    if (polar) {
+      return "你写下的是「" + q + "」。这句话把事情收成了两端，像在等一个点头或摇头。卦没有落在这两端上。它把「要」和「不要」都留在原处，让你看见的是两端之间那段还没被说完的距离。";
+    }
+    return "你写下的是「" + q + "」。卦不把这句话改写成结论，只把它放回卦象里再看一遍。你问的若是一件事的去向，它给出的是去向周围的气象，不是去向本身。";
+  }
+
+  function reveal() {
+    const q = document.getElementById("q").value.trim() || "今天这件事";
+    const n = hash(q);
+    const g = guas[n % guas.length];
+    const moving = hash(q + "爻") % 6;
+    renderYao(g.lines, moving);
+    document.getElementById("name").textContent = g.name;
+    document.getElementById("moving").textContent = posName[moving] + "动 · 亮起的那一爻是这一卦里还没落定的位置";
+    document.getElementById("ci").textContent = g.ci;
+    document.getElementById("xiang").textContent = g.xiang;
+    document.getElementById("updown").textContent = g.updown;
+    document.getElementById("asked").textContent = askedText(q);
+    document.getElementById("yaoci").textContent = positions[moving];
+    document.getElementById("blank").textContent = "若把它读成一种许可，它并没有禁止；若把它读成一种阻拦，它也没有关门。含糊的不是卦少说了一句，而是这句话本来就可以朝两边各走一步。你此刻更想听见哪一边，往往会决定你觉得它说了什么。";
+    document.getElementById("after").textContent = "这一卦到这里停住。它没有替你把「" + q + "」收成一个结果。同一句话隔一会儿再看，落点可能会偏一点，偏的是读法，不是事情已经被改写。";
+    const result = document.getElementById("result");
+    result.classList.remove("hidden");
+    result.querySelectorAll(".block").forEach((el, i) => {
+      el.style.animationDelay = (0.15 + i * 0.08) + "s";
+    });
+    if (!location.search.includes("demo=1")) {
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  let casting = false;
+  function draw() {
+    if (casting) return;
+    casting = true;
+    const btn = document.getElementById("draw");
+    const coins = document.getElementById("coins");
+    btn.classList.add("casting");
+    btn.textContent = "正在起卦";
+    coins.classList.add("show");
+    setTimeout(() => {
+      coins.classList.remove("show");
+      btn.classList.remove("casting");
+      btn.textContent = "再起一卦";
+      casting = false;
+      reveal();
+    }, 1100);
+  }
+
+  document.getElementById("draw").addEventListener("click", draw);
+  document.getElementById("swap").addEventListener("click", showQuestions);
+  showQuestions();
+
+  const sky = document.querySelector(".sky");
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.style.left = (6 + Math.random() * 88) + "%";
+    s.style.top = (4 + Math.random() * 90) + "%";
+    s.style.animationDelay = (Math.random() * 3) + "s";
+    sky.appendChild(s);
+  }
+
+
+
+  let current = null;
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const chars = [...text];
+    let line = "";
+    let lines = [];
+    for (const ch of chars) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = ch;
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    const closing = "」』）)。，、；：！？…";
+    for (let i = 1; i < lines.length; i++) {
+      while (lines[i - 1].length > 2 && (lines[i].length <= 2 || closing.includes(lines[i][0]))) {
+        lines[i] = lines[i - 1].slice(-1) + lines[i];
+        lines[i - 1] = lines[i - 1].slice(0, -1);
+        if (lines[i].length > 4) break;
+      }
+    }
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + "…";
+    }
+    lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineHeight));
+    return lines.length;
+  }
+
+  function paintCard(fine) {
+    const c = document.createElement("canvas");
+    c.width = 750;
+    c.height = fine ? 1180 : 1000;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 750, c.height);
+    g.addColorStop(0, "#2a1d4a");
+    g.addColorStop(0.45, "#1c2458");
+    g.addColorStop(1, "#16383a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 750, c.height);
+    ctx.fillStyle = "rgba(194,59,46,.35)";
+    ctx.beginPath(); ctx.arc(80, 70, 120, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(212,160,58,.28)";
+    ctx.beginPath(); ctx.arc(680, 140, 110, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(31,122,98,.3)";
+    ctx.beginPath(); ctx.arc(620, c.height - 80, 150, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = "#c23b2e";
+    ctx.fillRect(48, 42, 54, 54);
+    ctx.strokeStyle = "#f0d08a";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 42, 54, 54);
+    ctx.fillStyle = "#f8e7c4";
+    ctx.font = "28px 'Noto Serif CJK SC', serif";
+    ctx.textAlign = "center";
+    ctx.fillText("娱", 75, 80);
+
+    ctx.fillStyle = "#f7e6bf";
+    ctx.font = "64px 'Noto Serif CJK SC', serif";
+    ctx.fillText("每日一卦", 390, 92);
+    ctx.font = "22px 'Noto Serif CJK SC', serif";
+    ctx.fillStyle = "#e7c57a";
+    ctx.fillText(fine ? "精致留存 · 仅供娱乐" : "仅供娱乐 · 不替你决定", 390, 132);
+
+    ctx.fillStyle = "#f3e2c0";
+    roundRect(ctx, 46, 168, 658, c.height - 250, 18);
+    ctx.fill();
+    ctx.strokeStyle = "#b4332a";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    const info = current;
+    drawYao(ctx, info.lines, info.moving, 375, 250);
+    ctx.fillStyle = "#8d2a22";
+    ctx.font = "48px 'Noto Serif CJK SC', serif";
+    ctx.fillText(info.name, 375, 470);
+    ctx.fillStyle = "#6d4c34";
+    ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText(info.movingName + "动", 375, 510);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#7a2f62";
+    ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText("所问", 86, 566);
+    ctx.fillStyle = "#3a2416";
+    ctx.font = "28px 'Noto Serif CJK SC', serif";
+    wrapText(ctx, "「" + info.q + "」", 86, 608, 580, 40, 2);
+
+    ctx.fillStyle = "#1f7a62";
+    ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText("象", 86, 700);
+    ctx.fillStyle = "#3a2416";
+    ctx.font = "26px 'Noto Serif CJK SC', serif";
+    wrapText(ctx, info.xiang, 86, 742, 580, 38, fine ? 4 : 3);
+
+    if (fine) {
+      ctx.fillStyle = "#8a6114";
+      ctx.font = "24px 'Noto Serif CJK SC', serif";
+      ctx.fillText("留白", 86, 910);
+      ctx.fillStyle = "#3a2416";
+      ctx.font = "26px 'Noto Serif CJK SC', serif";
+      wrapText(ctx, "许可和阻拦都没有说死。你更想听见哪一边，往往会决定你觉得它说了什么。", 86, 952, 580, 38, 3);
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f7e6bf";
+    ctx.font = "22px 'Noto Serif CJK SC', serif";
+    ctx.fillText("仅供娱乐 · 不替你决定", 375, c.height - 42);
+    return c;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawYao(ctx, lines, moving, cx, top) {
+    lines.forEach((yang, i) => {
+      const y = top + (5 - i) * 22;
+      ctx.fillStyle = i === moving ? "#1f7a62" : "#8d2a22";
+      if (yang) ctx.fillRect(cx - 70, y, 140, 10);
+      else {
+        ctx.fillRect(cx - 70, y, 58, 10);
+        ctx.fillRect(cx + 12, y, 58, 10);
+      }
+    });
+  }
+
+  function showCard(fine) {
+    const c = paintCard(fine);
+    const img = document.getElementById("cardPreview");
+    img.src = c.toDataURL("image/png");
+    img.dataset.fine = fine ? "1" : "0";
+    document.getElementById("share").classList.remove("hidden");
+  }
+
+  function downloadCard() {
+    const img = document.getElementById("cardPreview");
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = img.dataset.fine === "1" ? "每日一卦-留存.png" : "每日一卦-分享.png";
+    a.click();
+  }
+
+  const revealBase = reveal;
+
+  /* ================= v3: 拓展玩法（不限次数） ================= */
+
+  /* ---------- 六十四卦名（按爻画查名，仅用于显示卦名） ---------- */
+  const triName = { "111":"天", "110":"泽", "101":"火", "100":"雷", "011":"风", "010":"水", "001":"山", "000":"地" };
+  const triSense = {
+    "天": "向上、刚健，不肯停下", "泽": "汇聚、开口，愿意交换", "火": "明亮、外显，附在看得见的地方",
+    "雷": "忽然起动，带着冲劲", "风": "慢慢渗入，不声不响地改变", "水": "流动、向下，藏着不确定",
+    "山": "停住、止步，守在边界上", "地": "承载、柔顺，先接住再说"
+  };
+  const hexNames = {
+    "111111":"乾为天","000000":"坤为地","100010":"水雷屯","010001":"山水蒙","111010":"水天需","010111":"天水讼",
+    "010000":"地水师","000010":"水地比","111011":"风天小畜","110111":"天泽履","111000":"地天泰","000111":"天地否",
+    "101111":"天火同人","111101":"火天大有","001000":"地山谦","000100":"雷地豫","100110":"泽雷随","011001":"山风蛊",
+    "110000":"地泽临","000011":"风地观","100101":"火雷噬嗑","101001":"山火贲","000001":"山地剥","100000":"地雷复",
+    "100111":"天雷无妄","111001":"山天大畜","100001":"山雷颐","011110":"泽风大过","010010":"坎为水","101101":"离为火",
+    "001110":"泽山咸","011100":"雷风恒","001111":"天山遁","111100":"雷天大壮","000101":"火地晋","101000":"地火明夷",
+    "101011":"风火家人","110101":"火泽睽","001010":"水山蹇","010100":"雷水解","110001":"山泽损","100011":"风雷益",
+    "111110":"泽天夬","011111":"天风姤","000110":"泽地萃","011000":"地风升","010110":"泽水困","011010":"水风井",
+    "101110":"泽火革","011101":"火风鼎","100100":"震为雷","001001":"艮为山","001011":"风山渐","110100":"雷泽归妹",
+    "101100":"雷火丰","001101":"火山旅","011011":"巽为风","110110":"兑为泽","010011":"风水涣","110010":"水泽节",
+    "110011":"风泽中孚","001100":"雷山小过","101010":"水火既济","010101":"火水未济"
+  };
+  function hexInfo(lines) {
+    const key = lines.join("");
+    const full = hexNames[key] || "";
+    const lower = triName[key.slice(0,3)], upper = triName[key.slice(3)];
+    const known = guas.find(g => g.lines.join("") === key);
+    let short = full;
+    if (full.indexOf("为") === 1) short = full[0] + " · " + full[2];
+    else if (full.length === 3) short = full[2] + " · " + full.slice(0,2);
+    else if (full.length === 4) short = full.slice(2) + " · " + full.slice(0,2);
+    return {
+      lines: lines.slice(), key, full, short, lower, upper,
+      xiang: known ? known.xiang : ("下卦为" + lower + "，" + triSense[lower] + "；上卦为" + upper + "，" + triSense[upper] + "。两股气象叠在一起，谁也没有把另一股完全盖住。")
+    };
+  }
+
+  /* ---------- 签文（预先写好，只作娱乐） ---------- */
+  const slips = [
+    { no: "叁", title: "半开", verse: ["门只推开一半，", "光进来了，", "屋里的样子还没看全。"], read: "半开不是关着，也不是全开。它让你看见一点，却没有把里面交代完。你可以把门再推一点，也可以先站在光里看看，签上没有催你选。" },
+    { no: "柒", title: "慢火", verse: ["火不急着旺，", "水也不急着开，", "等的时候，香味先出来了。"], read: "慢下来的时候，容易被当成没有进展。可有些变化恰恰是在不声不响里发生的。这支签只说节奏慢，没有说慢是好还是不好。" },
+    { no: "拾贰", title: "回声", verse: ["你喊了一声，", "山回了一声，", "回来的那句，和你喊的不完全一样。"], read: "回声像回答，其实是原话被山改了一遍。别人给你的回应，也可能带着他们自己的形状。听清回声之前，先别急着认定它就是答案。" },
+    { no: "拾伍", title: "渡口", verse: ["船还没来，", "岸上的人各自站着，", "有人看水，有人看天。"], read: "等船的时候，每个人看的方向不同。看水的人在意来不来，看天的人在意什么时候。你此刻看的是哪一边，也许比船本身更值得留意。" },
+    { no: "拾玖", title: "旧书", verse: ["翻到折角那一页，", "字还是那些字，", "读的人已经不是从前。"], read: "旧事再翻出来，内容没变，变的是读它的人。所以同一件事这次读出的意思，可能和上次不同。不同不等于谁错了，只是位置换了。" },
+    { no: "贰拾叁", title: "岔路", verse: ["两条路都有脚印，", "一条通向林子，", "一条沿着河走。"], read: "有脚印说明都有人走过，不说明哪条更适合你。岔路口最容易让人想要一个指路的人，可这支签只把两条路摆出来，没有指向其中一条。" },
+    { no: "贰拾柒", title: "灯芯", verse: ["灯芯剪短一些，", "火苗反而稳了，", "光没有因此变少。"], read: "收一收，有时不是退，而是让光更稳。但收多少才算合适，签上没有刻度。你可以想想，此刻什么是多余的，什么是不能剪的。" },
+    { no: "叁拾壹", title: "春泥", verse: ["雪化了一半，", "路有些泥泞，", "泥里已经有草芽的颜色。"], read: "过渡的时候常常不好看，也不好走。泥泞和萌芽挨在一起，只看泥会觉得难，只看芽又会忽略脚下。两边都在，签没有替你挑一边看。" },
+    { no: "叁拾陆", title: "空杯", verse: ["杯子空着，", "不是没有用，", "是还在等要装的东西。"], read: "空着容易被理解成缺少，也可以理解成留有余地。杯子空不空，要看你打算往里放什么。这支签把空杯放在桌上，没有说该不该倒满。" },
+    { no: "肆拾", title: "晚风", verse: ["风从背后过来，", "推了一下，", "也像是在送一程。"], read: "同一阵风，可以觉得是被推着走，也可以觉得是被送着走。外力是什么样，有时取决于你正朝着哪里。签只写了风，没有写方向。" }
+  ];
+
+  /* ---------- 玩法状态 ---------- */
+  const modeInfo = {
+    gua:  { verb: "起今日一卦", note: "今日一卦：问一件事，得到一卦、动爻和几段留白。不替你点头，也不替你摇头。" },
+    bian: { verb: "起卦并看变卦", note: "变卦：先得一个本卦，再把动爻翻转，得到之卦。对照两边的气象，看看事情在你心里是怎样移动的。不判断好坏。" },
+    pair: { verb: "对照这两个念头", note: "两念对照：写下两个念头，各得一卦，并排来看。它不说哪个念头是对的，只把两种气象放在一起。" },
+    slip: { verb: "抽一支签", note: "抽一支签：比卦轻一些，一支签、一句签诗、一段小解读。签文是预先写好的，仅供娱乐。" }
+  };
+  let mode = "gua";
+  let lastGua = null;      // 最近一次今日一卦（供变卦接着用）
+  let lastPlay = null;     // 最近一次完成的玩法（供「再玩一次」）
+  let playSerial = 0;
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+    document.getElementById("paneGua").classList.toggle("hidden", m !== "gua");
+    document.getElementById("paneBian").classList.toggle("hidden", m !== "bian");
+    document.getElementById("panePair").classList.toggle("hidden", m !== "pair");
+    document.getElementById("paneSlip").classList.toggle("hidden", m !== "slip");
+    let note = modeInfo[m].note;
+    if (m === "bian" && lastGua) note += " 会接着你刚才的「" + lastGua.name + "」来变。";
+    document.getElementById("modeNote").textContent = note;
+  }
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  function yaoHTML(lines, moving) {
+    return '<div class="yao">' + lines.map((yang, i) =>
+      '<div class="row' + (i === moving ? " moving" : "") + '" style="animation-delay:' + (i*0.1) + 's">' +
+      (yang ? '<div class="bar"></div>' : '<div class="bar"></div><div class="gap"></div><div class="bar"></div>') +
+      '</div>').join("") + '</div>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+
+  function showX(html) {
+    document.getElementById("result").classList.add("hidden");
+    const x = document.getElementById("xresult");
+    document.getElementById("xbody").innerHTML = html;
+    x.classList.remove("hidden");
+    x.querySelectorAll(".block").forEach((el, i) => { el.style.animationDelay = (0.15 + i * 0.08) + "s"; });
+    if (!location.search.includes("shot=")) x.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- 各玩法 ---------- */
+  function playGua() {
+    document.getElementById("xresult").classList.add("hidden");
+    revealBase();
+    const q = document.getElementById("q").value.trim() || "今天这件事";
+    const name = document.getElementById("name").textContent;
+    const g = guas.find(item => item.name === name) || guas[0];
+    const movingName = (document.getElementById("moving").textContent || "").split("动")[0];
+    const moving = Math.max(0, posName.indexOf(movingName));
+    current = { kind: "gua", q, name: g.name, xiang: g.xiang, lines: g.lines.slice(), moving, movingName };
+    lastGua = { q, name: g.name, lines: g.lines.slice(), moving };
+    lastPlay = "gua";
+  }
+
+  function playBian() {
+    const typed = document.getElementById("qb").value.trim();
+    let base, moving, q, fromLast = false;
+    if (lastGua && (!typed || typed === lastGua.q)) {
+      base = lastGua.lines.slice(); moving = lastGua.moving; q = typed || lastGua.q; fromLast = true;
+    } else {
+      q = typed || "今天这件事";
+      const g = guas[hash(q) % guas.length];
+      base = g.lines.slice(); moving = hash(q + "爻") % 6;
+    }
+    const ben = hexInfo(base);
+    const changedLines = base.slice();
+    changedLines[moving] = changedLines[moving] ? 0 : 1;
+    const zhi = hexInfo(changedLines);
+    const wasYang = base[moving] === 1;
+    const lowerChanged = moving < 3;
+    const html =
+      '<div class="gua"><div class="note">变卦 · 本卦 → 之卦</div>' +
+      '<div class="duo">' +
+        '<div class="mini a"><span class="lbl">本卦</span>' + yaoHTML(ben.lines, moving) + '<div class="nm">' + esc(ben.short) + '</div><div class="flipmark">' + posName[moving] + '为动爻</div></div>' +
+        '<div class="mini b"><span class="lbl">之卦</span>' + yaoHTML(zhi.lines, moving) + '<div class="nm">' + esc(zhi.short) + '</div><div class="flipmark">' + posName[moving] + (wasYang ? "由阳变阴" : "由阴变阳") + '</div></div>' +
+      '</div></div>' +
+      '<div class="block"><h2>所问</h2><p>' + askedText(q) + (fromLast ? "这一次的本卦，接着你刚才起的那一卦。" : "") + '</p></div>' +
+      '<div class="block"><h2>本卦之象</h2><p>' + esc(ben.xiang) + '</p></div>' +
+      '<div class="block"><h2>动爻</h2><p>' + positions[moving] + '动爻在' + (lowerChanged ? "下卦" : "上卦") + '，翻动的是' + (lowerChanged ? "里面、贴近自己的那一层" : "外面、与周遭相接的那一层") + '。它原来是' + (wasYang ? "阳爻，连成一条，像一股明确的劲；翻过去成了阴爻，中间断开，像那股劲松开了一点" : "阴爻，中间断开，像留着一个口子；翻过去成了阳爻，连成一条，像那个口子被补上了一笔") + '。变的只是这一爻，其余五爻都没有动，所以本卦和之卦既是两幅画，也共用了大半个底子。</p></div>' +
+      '<div class="block"><h2>之卦之象</h2><p>' + esc(zhi.xiang) + '</p></div>' +
+      '<div class="block"><h2>两卦对照</h2><p>本卦下卦为' + ben.lower + '、上卦为' + ben.upper + '，之卦下卦为' + zhi.lower + '、上卦为' + zhi.upper + '。' +
+        (lowerChanged ? '变化落在下卦：里面由' + ben.lower + '转成' + zhi.lower + '，' + zhi.lower + '的意思是' + triSense[zhi.lower] + '；外面的' + ben.upper + '没有变。' : '变化落在上卦：外面由' + ben.upper + '转成' + zhi.upper + '，' + zhi.upper + '的意思是' + triSense[zhi.upper] + '；里面的' + ben.lower + '没有变。') +
+        '一边是事情此刻呈现的样子，一边是它往旁边挪了一步之后的样子。挪了一步，不等于走向了更好或更坏，只是换了一个角度，原来看不见的那一面露出来一点。</p></div>' +
+      '<div class="block"><h2>留白</h2><p>如果把之卦读成变化之后的去向，它没有承诺那个去向会到来；如果把本卦读成应该守住的原样，它也没有要求你停在那里。本卦与之卦之间隔着的，是一爻的翻转，也是一种还没决定的读法。你更愿意停在哪一幅画前，往往说明你此刻心里偏向哪里，而不是卦替你做了选择。</p></div>';
+    showX(html);
+    current = { kind: "bian", q, ben, zhi, moving, movingName: posName[moving] };
+    lastPlay = "bian";
+  }
+
+  function playPair() {
+    const a = document.getElementById("qa1").value.trim() || "第一个念头";
+    const b = document.getElementById("qa2").value.trim() || "第二个念头";
+    const ga = guas[hash(a) % guas.length], gb = guas[hash(b + "念") % guas.length];
+    const ma = hash(a + "爻") % 6, mb = hash(b + "念爻") % 6;
+    const ia = hexInfo(ga.lines), ib = hexInfo(gb.lines);
+    const same = ga.name === gb.name;
+    const html =
+      '<div class="gua"><div class="note">两念对照</div>' +
+      '<div class="duo">' +
+        '<div class="mini a"><span class="lbl">念头一</span>' + yaoHTML(ga.lines, ma) + '<div class="nm">' + esc(ga.name) + '</div><p class="qq">「' + esc(a) + '」</p></div>' +
+        '<div class="mini b"><span class="lbl">念头二</span>' + yaoHTML(gb.lines, mb) + '<div class="nm">' + esc(gb.name) + '</div><p class="qq">「' + esc(b) + '」</p></div>' +
+      '</div></div>' +
+      '<div class="block"><h2>念头一 · ' + esc(ga.name) + '</h2><p>' + esc(ga.xiang) + '</p></div>' +
+      '<div class="block"><h2>念头二 · ' + esc(gb.name) + '</h2><p>' + esc(gb.xiang) + '</p></div>' +
+      '<div class="block"><h2>并排来看</h2><p>' + (same
+        ? '两个念头落到了同一个卦上。念头的说法不同，卦象却相同，也许它们在你心里的分量或顾虑，比表面看起来更接近。相同不代表两个念头可以互换，也不代表选哪个都一样，只说明它们背后有一处共同的地方值得再看看。'
+        : '念头一的卦，下卦为' + ia.lower + '、上卦为' + ia.upper + '；念头二的卦，下卦为' + ib.lower + '、上卦为' + ib.upper + '。前者里面是' + ia.lower + '（' + triSense[ia.lower] + '），后者里面是' + ib.lower + '（' + triSense[ib.lower] + '）；外面一个是' + ia.upper + '，一个是' + ib.upper + '。两幅气象不同，说明这两个念头在你心里牵动的东西不一样，但不同本身不分高下。') + '</p></div>' +
+      '<div class="block"><h2>留白</h2><p>对照不是比较出胜负。一个念头看起来更稳，可能只是它更熟悉；另一个看起来更轻，可能只是它还没被想透。这里不说哪个念头是对的，也不劝你放下哪一个。两个念头能同时出现在你心里，本身就说明这件事还没有只剩一个方向。</p></div>' +
+      '<div class="block"><h2>余韵</h2><p>把这两卦放一会儿再看，你可能会发现自己先看向了其中一边。先看向哪边，是你的目光，不是卦给出的结论。</p></div>';
+    showX(html);
+    current = { kind: "pair", a, b, ga: { name: ga.name, lines: ga.lines, moving: ma, xiang: ga.xiang }, gb: { name: gb.name, lines: gb.lines, moving: mb, xiang: gb.xiang } };
+    lastPlay = "pair";
+  }
+
+  function playSlip() {
+    playSerial++;
+    const s = slips[Math.floor(Math.random() * slips.length)];
+    const q = document.getElementById("qs").value.trim();
+    const html =
+      '<div class="gua"><div class="note">抽一支签 · 仅供娱乐</div>' +
+      '<div class="slip"><div class="sno">第' + s.no + '签</div><div class="stitle">' + s.title + '</div>' +
+      '<div class="sverse">' + s.verse.map(v => '<span>' + v + '</span>').join("") + '</div><div class="stamp">娱</div></div></div>' +
+      (q ? '<div class="block"><h2>默念</h2><p>你默念的是「' + esc(q) + '」。签不回答这件事，只把一句话放在它旁边，让你借这句话多看一眼。</p></div>' : "") +
+      '<div class="block"><h2>小解读</h2><p>' + s.read + '</p></div>' +
+      '<div class="block"><h2>留白</h2><p>签诗短，留的空就多。同一支签，今天读和过几天读，落在心里的地方可能不一样。它不分上签下签，也不预示运气好坏，只是一句可以带走的话。</p></div>';
+    showX(html);
+    current = { kind: "slip", q, slip: s };
+    lastPlay = "slip";
+  }
+
+  function completePlay(m) {
+    if (m === "gua") playGua();
+    else if (m === "bian") playBian();
+    else if (m === "pair") playPair();
+    else playSlip();
+    showCard(false);
+    setMode(mode);
+  }
+
+  /* ---------- 起玩 ---------- */
+  function requestPlay(m) {
+    if (casting) return;
+    casting = true;
+    const btn = document.getElementById("draw");
+    const coins = document.getElementById("coins");
+    btn.textContent = m === "slip" ? "正在摇签" : "正在起卦";
+    coins.classList.add("show");
+    setTimeout(() => {
+      coins.classList.remove("show");
+      casting = false;
+      completePlay(m);
+    }, 1000);
+  }
+
+  /* ---------- 分享图：按玩法绘制 ---------- */
+  function cardShell(fine, subtitle) {
+    const c = document.createElement("canvas");
+    c.width = 750; c.height = fine ? 1180 : 1000;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 750, c.height);
+    g.addColorStop(0, "#2a1d4a"); g.addColorStop(0.45, "#1c2458"); g.addColorStop(1, "#16383a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 750, c.height);
+    ctx.fillStyle = "rgba(194,59,46,.35)"; ctx.beginPath(); ctx.arc(80, 70, 120, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(212,160,58,.28)"; ctx.beginPath(); ctx.arc(680, 140, 110, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(31,122,98,.3)"; ctx.beginPath(); ctx.arc(620, c.height - 80, 150, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#c23b2e"; ctx.fillRect(48, 42, 54, 54);
+    ctx.strokeStyle = "#f0d08a"; ctx.lineWidth = 3; ctx.strokeRect(48, 42, 54, 54);
+    ctx.fillStyle = "#f8e7c4"; ctx.font = "28px 'Noto Serif CJK SC', serif"; ctx.textAlign = "center";
+    ctx.fillText("娱", 75, 80);
+    ctx.fillStyle = "#f7e6bf"; ctx.font = "64px 'Noto Serif CJK SC', serif"; ctx.fillText("每日一卦", 390, 92);
+    ctx.font = "22px 'Noto Serif CJK SC', serif"; ctx.fillStyle = "#e7c57a"; ctx.fillText(subtitle, 390, 132);
+    ctx.fillStyle = "#f3e2c0"; roundRect(ctx, 46, 168, 658, c.height - 250, 18); ctx.fill();
+    ctx.strokeStyle = "#b4332a"; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = "#f7e6bf"; ctx.font = "22px 'Noto Serif CJK SC', serif";
+    ctx.fillText("仅供娱乐 · 不替你决定", 375, c.height - 42);
+    return { c, ctx };
+  }
+  function paintDuo(fine, kind) {
+    const info = current;
+    const sub = (kind === "bian" ? "变卦 · 本卦与之卦" : "两念对照") + (fine ? " · 精致留存" : " · 仅供娱乐");
+    const { c, ctx } = cardShell(fine, sub);
+    const left = kind === "bian"
+      ? { lbl: "本卦", name: info.ben.short, lines: info.ben.lines, moving: info.moving, q: "", xiang: info.ben.xiang }
+      : { lbl: "念头一", name: info.ga.name, lines: info.ga.lines, moving: info.ga.moving, q: info.a, xiang: info.ga.xiang };
+    const right = kind === "bian"
+      ? { lbl: "之卦", name: info.zhi.short, lines: info.zhi.lines, moving: info.moving, q: "", xiang: info.zhi.xiang }
+      : { lbl: "念头二", name: info.gb.name, lines: info.gb.lines, moving: info.gb.moving, q: info.b, xiang: info.gb.xiang };
+    [left, right].forEach((it, k) => {
+      const cx = k === 0 ? 215 : 535;
+      ctx.fillStyle = k === 0 ? "#c23b2e" : "#1f7a62";
+      roundRect(ctx, cx - 62, 196, 124, 40, 20); ctx.fill();
+      ctx.fillStyle = "#fff8e8"; ctx.font = "24px 'Noto Serif CJK SC', serif"; ctx.textAlign = "center";
+      ctx.fillText(it.lbl, cx, 225);
+      drawYao(ctx, it.lines, it.moving, cx, 262);
+      ctx.fillStyle = "#8d2a22"; ctx.font = "40px 'Noto Serif CJK SC', serif";
+      ctx.fillText(it.name, cx, 452);
+      if (it.q) {
+        ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+        wrapText(ctx, "「" + it.q + "」", cx, 498, 280, 34, 2);
+      }
+    });
+    ctx.strokeStyle = "#c4922a"; ctx.setLineDash([6, 8]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(375, 200); ctx.lineTo(375, 540); ctx.stroke(); ctx.setLineDash([]);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#7a2f62"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText(kind === "bian" ? "所问" : "对照", 86, 590);
+    ctx.fillStyle = "#3a2416"; ctx.font = "26px 'Noto Serif CJK SC', serif";
+    const line = kind === "bian"
+      ? "「" + info.q + "」。" + info.movingName + "动，翻成之卦。"
+      : "两个念头并排放着，哪个更贴近你，由你自己看，图上不写答案。";
+    wrapText(ctx, line, 86, 630, 580, 38, 2);
+    ctx.fillStyle = "#1f7a62"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText(left.lbl + "之象", 86, 716);
+    ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    wrapText(ctx, left.xiang, 86, 752, 580, 34, 2);
+    ctx.fillStyle = "#8a6114"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    ctx.fillText(right.lbl + "之象", 86, 826);
+    ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    wrapText(ctx, right.xiang, 86, 862, 580, 34, fine ? 3 : 2);
+    if (fine) {
+      ctx.fillStyle = "#7a2f62"; ctx.font = "24px 'Noto Serif CJK SC', serif"; ctx.fillText("留白", 86, 980);
+      ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+      wrapText(ctx, "两边都没有被说成对或错。停在哪一边，是读的人此刻的目光。", 86, 1018, 580, 34, 2);
+    }
+    return c;
+  }
+  function paintSlip(fine) {
+    const info = current, s = info.slip;
+    const { c, ctx } = cardShell(fine, "抽一支签" + (fine ? " · 精致留存" : " · 仅供娱乐"));
+    ctx.fillStyle = "#fbe8b6"; roundRect(ctx, 215, 200, 320, 560, 8); ctx.fill();
+    ctx.strokeStyle = "#b4332a"; ctx.lineWidth = 6; roundRect(ctx, 215, 200, 320, 560, 8); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7a2f62"; ctx.font = "24px 'Noto Serif CJK SC', serif"; ctx.fillText("第" + s.no + "签", 375, 262);
+    ctx.fillStyle = "#8d2a22"; ctx.font = "60px 'Noto Serif CJK SC', serif"; ctx.fillText(s.title, 375, 340);
+    ctx.fillStyle = "#3a2416"; ctx.font = "30px 'Noto Serif CJK SC', serif";
+    s.verse.forEach((v, i) => {
+      let size = 30;
+      ctx.font = size + "px 'Noto Serif CJK SC', serif";
+      while (ctx.measureText(v).width > 290 && size > 18) { size--; ctx.font = size + "px 'Noto Serif CJK SC', serif"; }
+      ctx.fillText(v, 375, 410 + i * 52);
+    });
+    ctx.fillStyle = "#c23b2e"; ctx.fillRect(352, 640, 46, 46);
+    ctx.strokeStyle = "#f0d08a"; ctx.lineWidth = 3; ctx.strokeRect(352, 640, 46, 46);
+    ctx.fillStyle = "#f8e7c4"; ctx.font = "26px 'Noto Serif CJK SC', serif"; ctx.fillText("娱", 375, 673);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1f7a62"; ctx.font = "24px 'Noto Serif CJK SC', serif"; ctx.fillText("小解读", 86, 806);
+    ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+    wrapText(ctx, s.read, 86, 842, 580, 34, fine ? 5 : 3);
+    if (fine) {
+      ctx.fillStyle = "#7a2f62"; ctx.font = "24px 'Noto Serif CJK SC', serif"; ctx.fillText("留白", 86, 990);
+      ctx.fillStyle = "#3a2416"; ctx.font = "24px 'Noto Serif CJK SC', serif";
+      wrapText(ctx, "签不分上下，也不预示运气好坏，只是一句可以带走的话。", 86, 1026, 580, 34, 2);
+    }
+    return c;
+  }
+
+  const paintCardOrig = paintCard;
+  paintCard = function (fine) {
+    if (current && current.kind === "bian") return paintDuo(fine, "bian");
+    if (current && current.kind === "pair") return paintDuo(fine, "pair");
+    if (current && current.kind === "slip") return paintSlip(fine);
+    return paintCardOrig(fine);
+  };
+
+  /* ---------- 事件 ---------- */
+  const drawBtn = document.getElementById("draw");
+  const freshBtn = drawBtn.cloneNode(true);
+  drawBtn.parentNode.replaceChild(freshBtn, drawBtn);
+  freshBtn.addEventListener("click", () => requestPlay(mode));
+
+  document.getElementById("saveCard").addEventListener("click", downloadCard);
+  document.getElementById("fineCard").addEventListener("click", () => {
+    showCard(true);
+  });
+  document.getElementById("again").addEventListener("click", () => {
+    const m = lastPlay || mode;
+    setMode(m);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestPlay(m);
+  });
+
+  setMode("gua");
+
+  const shot = new URLSearchParams(location.search).get("shot");
+  if (shot === "result" || location.search.includes("demo=1")) {
+    document.getElementById("q").value = "那句一直没说出口的话，还要不要继续留着";
+    completePlay("gua");
+  } else if (shot === "bian") {
+    document.getElementById("q").value = "我想换一个方向，可现在这个方向也还没有走完";
+    completePlay("gua"); setMode("bian"); completePlay("bian");
+  } else if (shot === "pair") {
+    setMode("pair");
+    document.getElementById("qa1").value = "留在现在的地方，把事情做完";
+    document.getElementById("qa2").value = "换个地方，重新开始";
+    completePlay("pair");
+  } else if (shot === "slip") {
+    setMode("slip"); completePlay("slip");
+  }
+
+</script>
+</body>
+</html>
